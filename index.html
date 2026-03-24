@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LUXE — Premium E-Commerce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a08;
+      --bg2: #111110;
+      --bg3: #1a1a18;
+      --border: #2a2a28;
+      --accent: #c9a96e;
+      --accent2: #e8d5b0;
+      --text: #f0ede8;
+      --muted: #888880;
+      --danger: #e07070;
+      --success: #70c090;
+      --card-bg: #141413;
+      --shadow: 0 8px 40px rgba(0,0,0,0.6);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+    /* ===== NOISE OVERLAY ===== */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1000; opacity: 0.4;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3rem;
+      height: 70px;
+      background: rgba(10,10,8,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex; gap: 2.5rem; list-style: none;
+      font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--accent);
+      transform: scaleX(0); transition: transform 0.25s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-actions { display: flex; gap: 1rem; align-items: center; }
+    .cart-btn {
+      background: none; border: 1px solid var(--border);
+      color: var(--text); padding: 0.5rem 1.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem; letter-spacing: 0.1em;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .cart-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .cart-count {
+      background: var(--accent); color: var(--bg);
+      border-radius: 50%; width: 18px; height: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 500;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      height: 100vh;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      padding: 0 3rem;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 50%, rgba(201,169,110,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(201,169,110,0.04) 0%, transparent 60%);
+    }
+    .hero-lines {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 80px 80px;
+      opacity: 0.3;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 700px;
+      animation: fadeUp 1s ease both;
+    }
+    .hero-tag {
+      font-size: 0.7rem; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .hero-tag::before {
+      content: ''; width: 30px; height: 1px; background: var(--accent);
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 300; line-height: 1.08;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title em { font-style: italic; color: var(--accent2); }
+    .hero-desc {
+      color: var(--muted); font-size: 1rem;
+      line-height: 1.7; max-width: 480px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent); color: var(--bg);
+      border: none; padding: 0.9rem 2.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem; letter-spacing: 0.12em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+    .btn-outline {
+      background: none; color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.9rem 2.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem; letter-spacing: 0.12em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .hero-badge {
+      position: absolute; right: 4rem; top: 50%;
+      transform: translateY(-50%) rotate(12deg);
+      width: 120px; height: 120px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      font-size: 0.65rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--muted);
+      animation: spin 20s linear infinite;
+    }
+
+    /* ===== MARQUEE ===== */
+    .marquee-bar {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 0; overflow: hidden;
+      background: var(--bg2);
+    }
+    .marquee-track {
+      display: flex; gap: 3rem;
+      animation: marquee 20s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-item {
+      font-size: 0.7rem; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--muted);
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .marquee-item span { color: var(--accent); }
+
+    /* ===== SECTION ===== */
+    section { padding: 6rem 3rem; }
+    .section-header {
+      display: flex; align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-tag {
+      font-size: 0.65rem; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem; font-weight: 300;
+    }
+    .section-link {
+      color: var(--muted); font-size: 0.78rem;
+      letter-spacing: 0.1em; text-decoration: none;
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: color 0.2s;
+    }
+    .section-link:hover { color: var(--accent); }
+
+    /* ===== PRODUCTS GRID ===== */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5px;
+    }
+    .product-card {
+      background: var(--card-bg);
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      animation: fadeUp 0.6s ease both;
+    }
+    .product-card:nth-child(2) { animation-delay: 0.1s; }
+    .product-card:nth-child(3) { animation-delay: 0.2s; }
+    .product-card:nth-child(4) { animation-delay: 0.3s; }
+    .product-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: var(--shadow); }
+    .product-img {
+      aspect-ratio: 3/4;
+      background: var(--bg3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 5rem;
+      position: relative; overflow: hidden;
+    }
+    .product-img::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.5));
+    }
+    .product-tag {
+      position: absolute; top: 1rem; left: 1rem;
+      font-size: 0.6rem; letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--accent); color: var(--bg);
+      padding: 0.3rem 0.6rem; z-index: 1;
+    }
+    .product-info { padding: 1.2rem; }
+    .product-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem; font-weight: 400;
+      margin-bottom: 0.3rem;
+    }
+    .product-brand {
+      font-size: 0.7rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 0.8rem;
+    }
+    .product-footer {
+      display: flex; align-items: center;
+      justify-content: space-between;
+    }
+    .product-price {
+      font-family: 'DM Mono', monospace;
+      font-size: 1rem; color: var(--accent);
+    }
+    .product-price .original {
+      color: var(--muted); text-decoration: line-through;
+      font-size: 0.8rem; margin-left: 0.5rem;
+    }
+    .add-btn {
+      width: 34px; height: 34px;
+      border: 1px solid var(--border);
+      background: none; color: var(--text);
+      cursor: pointer; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .add-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+    /* ===== FEATURES STRIP ===== */
+    .features-strip {
+      background: var(--bg2);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .feature-item {
+      padding: 2.5rem;
+      border-right: 1px solid var(--border);
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .feature-item:last-child { border-right: none; }
+    .feature-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .feature-title {
+      font-size: 0.82rem; font-weight: 500;
+      margin-bottom: 0.3rem; letter-spacing: 0.05em;
+    }
+    .feature-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+
+    /* ===== CLOUD ARCHITECTURE ===== */
+    .arch-section {
+      background: var(--bg2);
+      padding: 6rem 3rem;
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .arch-diagram {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+    }
+    .arch-layer {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.6rem;
+      display: flex; align-items: center;
+      gap: 0.8rem;
+      font-size: 0.8rem;
+      background: var(--bg2);
+      transition: all 0.2s;
+    }
+    .arch-layer:hover { border-left-color: var(--accent2); background: var(--bg3); }
+    .arch-layer-icon { font-size: 1.2rem; }
+    .arch-layer-info {}
+    .arch-layer-name { font-weight: 500; font-size: 0.82rem; }
+    .arch-layer-detail { font-size: 0.7rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+    .arch-arrow {
+      text-align: center; color: var(--accent);
+      margin: 0.2rem 0; font-size: 0.7rem;
+    }
+    .arch-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem; margin-top: 1.5rem;
+    }
+    .stat-box {
+      background: var(--bg3); border: 1px solid var(--border);
+      padding: 1.2rem;
+    }
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; color: var(--accent);
+    }
+    .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    /* ===== NEWSLETTER ===== */
+    .newsletter {
+      text-align: center;
+      padding: 5rem 3rem;
+      background: linear-gradient(to bottom, var(--bg), var(--bg2));
+      border-top: 1px solid var(--border);
+    }
+    .newsletter-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem; font-weight: 300;
+      margin-bottom: 0.8rem;
+    }
+    .newsletter-sub { color: var(--muted); margin-bottom: 2rem; }
+    .newsletter-form {
+      display: flex; gap: 0; max-width: 420px; margin: 0 auto;
+    }
+    .newsletter-form input {
+      flex: 1;
+      background: var(--bg3); border: 1px solid var(--border);
+      border-right: none;
+      color: var(--text); padding: 0.9rem 1.2rem;
+      font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+      outline: none;
+    }
+    .newsletter-form input:focus { border-color: var(--accent); }
+    .newsletter-form button {
+      background: var(--accent); color: var(--bg);
+      border: none; padding: 0.9rem 1.5rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem; letter-spacing: 0.1em;
+      text-transform: uppercase; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .newsletter-form button:hover { background: var(--accent2); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem;
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem; color: var(--accent);
+      letter-spacing: 0.2em; margin-bottom: 0.8rem;
+    }
+    .footer-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; max-width: 260px; }
+    .footer-col h4 {
+      font-size: 0.7rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 0.6rem; }
+    .footer-col a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.82rem; transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--text); }
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; color: var(--muted);
+    }
+    .status-badge {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    /* ===== CART DRAWER ===== */
+    .cart-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7); z-index: 800;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+    .cart-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 380px; background: var(--bg2);
+      border-left: 1px solid var(--border);
+      z-index: 801;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+      display: flex; flex-direction: column;
+      padding: 2rem;
+    }
+    .cart-drawer.open { transform: translateX(0); }
+    .cart-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+    }
+    .close-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 1.2rem; cursor: pointer; padding: 0.3rem;
+      transition: color 0.2s;
+    }
+    .close-btn:hover { color: var(--text); }
+    .cart-items { flex: 1; overflow-y: auto; }
+    .cart-item {
+      display: flex; gap: 1rem; padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .cart-item-img {
+      width: 60px; height: 75px;
+      background: var(--bg3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; flex-shrink: 0;
+    }
+    .cart-item-name { font-weight: 400; margin-bottom: 0.3rem; }
+    .cart-item-price { color: var(--accent); font-family: 'DM Mono', monospace; }
+    .cart-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem; margin-top: 1rem;
+    }
+    .cart-total {
+      display: flex; justify-content: space-between;
+      font-size: 0.9rem; margin-bottom: 1.2rem;
+    }
+    .cart-total-amount {
+      font-family: 'DM Mono', monospace; color: var(--accent); font-size: 1.1rem;
+    }
+    .checkout-btn {
+      width: 100%; padding: 1rem;
+      background: var(--accent); border: none; color: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem; letter-spacing: 0.15em;
+      text-transform: uppercase; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .checkout-btn:hover { background: var(--accent2); }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg3); border: 1px solid var(--accent);
+      color: var(--text); padding: 0.8rem 1.5rem;
+      font-size: 0.82rem; letter-spacing: 0.05em;
+      transition: transform 0.3s; z-index: 999;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @keyframes spin {
+      from { transform: translateY(-50%) rotate(12deg); }
+      to { transform: translateY(-50%) rotate(372deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    @keyframes shimmer {
+      from { background-position: -200% 0; }
+      to { background-position: 200% 0; }
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 0 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 4rem 1.5rem; }
+      .arch-grid { grid-template-columns: 1fr; }
+      .features-strip { grid-template-columns: 1fr 1fr; }
+      footer { grid-template-columns: 1fr 1fr; }
+      .hero-badge { display: none; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 0 1.5rem; }
+      .hero-title { font-size: 2.5rem; }
+      .features-strip { grid-template-columns: 1fr; }
+      footer { grid-template-columns: 1fr; }
+      .cart-drawer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">LUXE</div>
+  <ul class="nav-links">
+    <li><a href="#products">Collection</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="cart-btn" onclick="toggleCart()">
+      ✦ Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <div class="hero-tag">New Season 2025</div>
+    <h1 class="hero-title">Crafted for<br><em>the refined</em><br>taste.</h1>
+    <p class="hero-desc">
+      A cloud-native e-commerce platform built for scale — deployed on AWS with auto-scaling, 
+      CloudFront CDN, and RDS for unwavering performance at any load.
+    </p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="scrollTo('#products')">Shop Collection</button>
+      <button class="btn-outline" onclick="scrollTo('#architecture')">View Architecture</button>
+    </div>
+  </div>
+  <div class="hero-badge">
+    Cloud Native · AWS · Scalable · Secure ·&nbsp;
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">✦ AWS EC2 Auto Scaling</span>
+    <span class="marquee-item">✦ <span>CloudFront CDN</span></span>
+    <span class="marquee-item">✦ Amazon RDS (PostgreSQL)</span>
+    <span class="marquee-item">✦ <span>Load Balancer</span></span>
+    <span class="marquee-item">✦ S3 Object Storage</span>
+    <span class="marquee-item">✦ <span>99.99% Uptime</span></span>
+    <span class="marquee-item">✦ Terraform IaC</span>
+    <span class="marquee-item">✦ <span>SSL / HTTPS</span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item">✦ AWS EC2 Auto Scaling</span>
+    <span class="marquee-item">✦ <span>CloudFront CDN</span></span>
+    <span class="marquee-item">✦ Amazon RDS (PostgreSQL)</span>
+    <span class="marquee-item">✦ <span>Load Balancer</span></span>
+    <span class="marquee-item">✦ S3 Object Storage</span>
+    <span class="marquee-item">✦ <span>99.99% Uptime</span></span>
+    <span class="marquee-item">✦ Terraform IaC</span>
+    <span class="marquee-item">✦ <span>SSL / HTTPS</span></span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">Curated Selection</div>
+      <h2 class="section-title">New Arrivals</h2>
+    </div>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- FEATURES -->
+<div class="features-strip" id="features">
+  <div class="feature-item">
+    <span class="feature-icon">🚀</span>
+    <div>
+      <div class="feature-title">Auto Scaling</div>
+      <div class="feature-desc">EC2 Auto Scaling Group adjusts capacity based on real-time demand.</div>
+    </div>
+  </div>
+  <div class="feature-item">
+    <span class="feature-icon">🌐</span>
+    <div>
+      <div class="feature-title">Global CDN</div>
+      <div class="feature-desc">CloudFront delivers assets from 400+ edge locations worldwide.</div>
+    </div>
+  </div>
+  <div class="feature-item">
+    <span class="feature-icon">🛡️</span>
+    <div>
+      <div class="feature-title">Secure by Default</div>
+      <div class="feature-desc">WAF, SSL/TLS, VPC isolation, IAM least-privilege access.</div>
+    </div>
+  </div>
+  <div class="feature-item">
+    <span class="feature-icon">💾</span>
+    <div>
+      <div class="feature-title">Managed Database</div>
+      <div class="feature-desc">Amazon RDS PostgreSQL with Multi-AZ and automated backups.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CLOUD ARCHITECTURE -->
+<div class="arch-section" id="architecture">
+  <div class="arch-grid">
+    <div>
+      <div class="section-tag">Infrastructure Design</div>
+      <h2 class="section-title" style="margin-bottom:1rem;">Cloud Architecture</h2>
+      <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;margin-bottom:2rem;">
+        Deployed on AWS with a multi-tier architecture. Traffic flows through CloudFront → 
+        ALB → EC2 ASG, with RDS for persistence and S3 + ElastiCache for performance.
+      </p>
+      <div class="arch-stats">
+        <div class="stat-box">
+          <div class="stat-value">99.9%</div>
+          <div class="stat-label">Uptime SLA</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">&lt;80ms</div>
+          <div class="stat-label">Global Latency</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">∞</div>
+          <div class="stat-label">Auto Scale</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">Multi</div>
+          <div class="stat-label">AZ Redundancy</div>
+        </div>
+      </div>
+    </div>
+    <div class="arch-diagram">
+      <div style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem;">AWS Infrastructure Stack</div>
+      <div class="arch-layer">
+        <span class="arch-layer-icon">🌍</span>
+        <div class="arch-layer-info">
+          <div class="arch-layer-name">Route 53 + CloudFront CDN</div>
+          <div class="arch-layer-detail">DNS · SSL · Edge Caching · WAF</div>
+        </div>
+      </div>
+      <div class="arch-arrow">↓ HTTPS</div>
+      <div class="arch-layer">
+        <span class="arch-layer-icon">⚖️</span>
+        <div class="arch-layer-info">
+          <div class="arch-layer-name">Application Load Balancer</div>
+          <div class="arch-layer-detail">ALB · Health Checks · Path Routing</div>
+        </div>
+      </div>
+      <div class="arch-arrow">↓ Round Robin</div>
+      <div class="arch-layer">
+        <span class="arch-layer-icon">⚙️</span>
+        <div class="arch-layer-info">
+          <div class="arch-layer-name">EC2 Auto Scaling Group</div>
+          <div class="arch-layer-detail">t3.medium · Min:2 · Max:10 · Multi-AZ</div>
+        </div>
+      </div>
+      <div class="arch-arrow">↓ VPC Private Subnet</div>
+      <div class="arch-layer">
+        <span class="arch-layer-icon">🗄️</span>
+        <div class="arch-layer-info">
+          <div class="arch-layer-name">Amazon RDS PostgreSQL</div>
+          <div class="arch-layer-detail">db.t3.large · Multi-AZ · Automated Backup</div>
+        </div>
+      </div>
+      <div class="arch-arrow">↓ Cache Layer</div>
+      <div class="arch-layer">
+        <span class="arch-layer-icon">⚡</span>
+        <div class="arch-layer-info">
+          <div class="arch-layer-name">ElastiCache (Redis) + S3</div>
+          <div class="arch-layer-detail">Session Cache · Media Storage · Static Assets</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="newsletter" id="about">
+  <div class="section-tag" style="margin-bottom:0.5rem;">Stay Updated</div>
+  <h2 class="newsletter-title">Join the Inner Circle</h2>
+  <p class="newsletter-sub">Exclusive drops, architecture updates, and cloud deployment guides.</p>
+  <div class="newsletter-form">
+    <input type="email" placeholder="your@email.com" id="emailInput" />
+    <button onclick="subscribe()">Subscribe</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">LUXE</div>
+    <p class="footer-desc">A cloud-native e-commerce platform demonstrating scalable AWS architecture with auto-scaling, CDN, and managed database services.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Shop</h4>
+    <ul>
+      <li><a href="#">New Arrivals</a></li>
+      <li><a href="#">Collections</a></li>
+      <li><a href="#">Sale</a></li>
+      <li><a href="#">Gift Cards</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>AWS Stack</h4>
+    <ul>
+      <li><a href="#">EC2 + ASG</a></li>
+      <li><a href="#">CloudFront</a></li>
+      <li><a href="#">Amazon RDS</a></li>
+      <li><a href="#">Terraform IaC</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Resources</h4>
+    <ul>
+      <li><a href="#">GitHub Repo</a></li>
+      <li><a href="#">Architecture PDF</a></li>
+      <li><a href="#">API Docs</a></li>
+      <li><a href="#">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2025 LUXE — Internship Cloud Project</span>
+  <div class="status-badge">
+    <div class="status-dot"></div>
+    All systems operational · AWS us-east-1
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <div class="cart-title">Your Cart</div>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <p style="color:var(--muted);font-size:0.85rem;text-align:center;padding:2rem 0;">Your cart is empty</p>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total</span>
+      <span class="cart-total-amount" id="cartTotal">$0.00</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✦ <span id="toastMsg"></span></div>
+
+<script>
+  const products = [
+    { id:1, name:'Merino Wool Coat', brand:'Atelier Studio', price:485, original:620, emoji:'🧥', tag:'New' },
+    { id:2, name:'Silk Blend Scarf', brand:'Maison Verre', price:128, original:null, emoji:'🧣', tag:'Bestseller' },
+    { id:3, name:'Leather Tote', brand:'Craft & Co.', price:295, original:380, emoji:'👜', tag:'Sale' },
+    { id:4, name:'Cashmere Sweater', brand:'Nordic Knit', price:340, original:null, emoji:'🧶', tag:'Limited' },
+    { id:5, name:'Chelsea Boots', brand:'The Cobbler', price:210, original:260, emoji:'👢', tag:'New' },
+    { id:6, name:'Linen Blazer', brand:'Atelier Studio', price:395, original:null, emoji:'🪡', tag:'Trending' },
+    { id:7, name:'Suede Gloves', brand:'Maison Verre', price:88, original:110, emoji:'🧤', tag:'Sale' },
+    { id:8, name:'Gold Cufflinks', brand:'Craft & Co.', price:145, original:null, emoji:'💎', tag:'New' },
+  ];
+
+  let cart = [];
+
+  // Render products
+  const grid = document.getElementById('productsGrid');
+  products.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.style.animationDelay = `${i * 0.07}s`;
+    card.innerHTML = `
+      <div class="product-img">
+        ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
+        ${p.emoji}
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-brand">${p.brand}</div>
+        <div class="product-footer">
+          <div class="product-price">
+            $${p.price}
+            ${p.original ? `<span class="original">$${p.original}</span>` : ''}
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id}, event)">+</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  function addToCart(id, e) {
+    e.stopPropagation();
+    const p = products.find(x => x.id === id);
+    const ex = cart.find(x => x.id === id);
+    if (ex) ex.qty++;
+    else cart.push({...p, qty: 1});
+    updateCart();
+    showToast(`${p.name} added to cart`);
+    // button animation
+    const btn = e.target;
+    btn.textContent = '✓';
+    btn.style.background = 'var(--success)';
+    btn.style.borderColor = 'var(--success)';
+    setTimeout(() => { btn.textContent = '+'; btn.style.background=''; btn.style.borderColor=''; }, 1200);
+  }
+
+  function updateCart() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cartTotal').textContent = `$${total.toFixed(2)}`;
+    const el = document.getElementById('cartItems');
+    if (!cart.length) {
+      el.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;text-align:center;padding:2rem 0;">Your cart is empty</p>';
+      return;
+    }
+    el.innerHTML = cart.map(i => `
+      <div class="cart-item">
+        <div class="cart-item-img">${i.emoji}</div>
+        <div>
+          <div class="cart-item-name">${i.name}</div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.3rem;">${i.brand} × ${i.qty}</div>
+          <div class="cart-item-price">$${(i.price * i.qty).toFixed(2)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleCart() {
+    document.getElementById('cartOverlay').classList.toggle('open');
+    document.getElementById('cartDrawer').classList.toggle('open');
+  }
+
+  function checkout() {
+    if (!cart.length) return showToast('Cart is empty!');
+    showToast('Redirecting to secure checkout...');
+    setTimeout(() => toggleCart(), 800);
+  }
+
+  function subscribe() {
+    const val = document.getElementById('emailInput').value;
+    if (!val || !val.includes('@')) return showToast('Please enter a valid email');
+    document.getElementById('emailInput').value = '';
+    showToast('Subscribed successfully!');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function scrollTo(id) {
+    document.querySelector(id).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    nav.style.height = window.scrollY > 50 ? '56px' : '70px';
+  });
+</script>
+</body>
+</html>
